@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Cetak Kartu Pengambilan Rapot — Jawa Classic &amp; Supabase</title>
+
+  <!-- Google Fonts: Cinzel, Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sogan: {
+              50: '#FAF5EE',
+              100: '#F3E7D6',
+              200: '#E4CCA9',
+              300: '#D2AC77',
+              400: '#C08B4A',
+              500: '#A67134',
+              600: '#855727',
+              700: '#65401F',
+              800: '#472B16',
+              900: '#321D0E',
+              950: '#211207'
+            },
+            goldJava: {
+              100: '#FBF3D9',
+              200: '#F5E4B0',
+              300: '#EBD07E',
+              400: '#DFB94C',
+              500: '#C99C2E',
+              600: '#A67C1E',
+              700: '#825F17',
+              800: '#634714'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons, SheetJS (Excel), Chart.js & Supabase JS -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F7F1E5;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(196, 152, 62, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(62, 34, 21, 0.08) 0%, transparent 45%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C4983E' stroke-width='0.65' stroke-opacity='0.14'%3E%3Ccircle cx='36' cy='36' r='22'/%3E%3Ccircle cx='36' cy='14' r='10'/%3E%3Ccircle cx='36' cy='58' r='10'/%3E%3Ccircle cx='14' cy='36' r='10'/%3E%3Ccircle cx='58' cy='36' r='10'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3C/g%3E%3C/svg%3E");
+      color: #2B170A;
+    }
+
+    .font-serif-java {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-royal-java {
+      font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+    }
+
+    /* Motif Batik Parang yang Lebih Cerah & Hangat untuk Sidebar */
+    .java-kawung-sidebar {
+      background-color: #5C3216;
+      background-image:
+        linear-gradient(180deg, rgba(102, 56, 24, 0.84) 0%, rgba(132, 74, 32, 0.78) 50%, rgba(92, 50, 21, 0.88) 100%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FCE39C' stroke-width='1.05' stroke-opacity='0.34'%3E%3Cpath d='M0 36 C12 24, 24 24, 36 12 C48 0, 60 0, 72 -12'/%3E%3Cpath d='M0 72 C12 60, 24 60, 36 48 C48 36, 60 36, 72 24'/%3E%3Cpath d='M0 0 C12 -12, 24 -12, 36 -24'/%3E%3Cpath d='M12 36 C20 28, 28 28, 36 20 C44 12, 52 12, 60 4'/%3E%3Cpath d='M12 72 C20 64, 28 64, 36 56 C44 48, 52 48, 60 40'/%3E%3Ccircle cx='18' cy='54' r='2.2' fill='%23FCE39C' fill-opacity='0.32'/%3E%3Ccircle cx='54' cy='18' r='2.2' fill='%23FCE39C' fill-opacity='0.32'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Ornamen Lis Batik Emas Keraton */
+    .java-gold-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #9E7728 20%, #F1DC9E 50%, #9E7728 80%, transparent 100%);
+    }
+
+    /* Bingkai Panel Jawa Classic */
+    .java-panel {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF3E6 100%);
+      border: 1px solid #DFC68E;
+      box-shadow: 0 8px 24px -6px rgba(43, 23, 10, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      position: relative;
+    }
+
+    .java-panel::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(196, 152, 62, 0.25);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Bingkai Kartu Cetak Klasik Jawa dengan Dasar Putih Bersih */
+    .java-card-frame {
+      border: 2px solid #4A2B18;
+      box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 4.5px #B58A32;
+      background: #FFFFFF;
+      position: relative;
+      height: 134mm;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* Lembar A4 Portrait: Tepat 4 Kartu (2 Kolom x 2 Baris) */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      max-width: 100%;
+      background: #FFFFFF;
+      padding: 8mm;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 134mm;
+      gap: 6mm;
+      margin: 0 auto;
+      border: 1px solid #DFC68E;
+      box-shadow: 0 10px 28px rgba(43, 23, 10, 0.12);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE4CE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9E7728;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6E492F;
+    }
+
+    /* Aturan Cetak A4 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #app-shell, #main-wrapper, #main-content, #view-cetak, #print-area {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        padding: 8mm !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-sogan-950">
+
+  <!-- Backdrop Sidebar Mobile -->
+  <div id="mobile-backdrop" onclick="closeMobileSidebar()" class="no-print fixed inset-0 z-30 bg-black/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- Kerangka Utama Aplikasi -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar Navigasi Utama -->
+    <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-72 java-kawung-sidebar text-amber-50 flex flex-col border-r-2 border-goldJava-400/70 shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+      <!-- Brand / Header Sidebar dengan Ornamen Gunungan Jawa -->
+      <div class="p-6 pb-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3.5">
+            <div id="sidebar-logo-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-goldJava-400 via-goldJava-600 to-sogan-800 flex items-center justify-center shadow-lg shadow-black/50 border border-goldJava-300/70 shrink-0 overflow-hidden">
+              <!-- Simbol Gunungan Jawa -->
+              <svg class="w-7 h-7 text-sogan-950" viewBox="0 0 32 32" fill="currentColor">
+                <path d="M16 2C11.5 8 6 14.5 6 22c0 2.5 2 4 4.5 4h11c2.5 0 4.5-1.5 4.5-4 0-7.5-5.5-14-10-20zm0 5.5c2.8 4.2 6.2 8.8 6.2 14.2 0 .9-.7 1.3-1.7 1.3h-9c-1 0-1.7-.4-1.7-1.3 0-5.4 3.4-10 6.2-14.2z"/>
+                <path d="M14.8 13h2.4v12h-2.4z"/>
+                <circle cx="16" cy="11.5" r="1.6"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-goldJava-300 block">Sistem Administrasi</span>
+              <h1 class="font-royal-java font-bold text-base tracking-wide text-amber-50 leading-tight mt-0.5">KARTU RAPOT</h1>
+              <p class="text-[11px] text-goldJava-300/90 font-serif-java italic">Klasik Keraton Nusantara</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeMobileSidebar()" class="lg:hidden text-amber-200/70 hover:text-white p-1.5 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="java-gold-divider mt-5"></div>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 px-4 py-2 space-y-2 overflow-y-auto">
+        <!-- Menu 0: Dashboard -->
+        <button type="button" id="nav-dashboard" onclick="navigateTo('dashboard')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-all duration-200 text-amber-50/90 hover:bg-amber-200/15 hover:text-goldJava-100 border border-transparent">
+          <div class="w-8 h-8 rounded-lg bg-goldJava-400/25 border border-goldJava-300/45 flex items-center justify-center shrink-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-goldJava-200"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-royal-java tracking-wide truncate">Dashboard</div>
+            <div class="text-[11px] font-normal text-amber-100/75 truncate font-serif-java italic">Grafik &amp; statistik data</div>
+          </div>
+        </button>
+
+        <!-- Menu 1: Data Administrasi -->
+        <button type="button" id="nav-data" onclick="navigateTo('data')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-goldJava-500/45 via-goldJava-400/30 to-amber-300/15 text-goldJava-100 border border-goldJava-300/70 shadow-sm">
+          <div class="w-8 h-8 rounded-lg bg-goldJava-400/35 border border-goldJava-200/60 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-4 h-4 text-goldJava-100"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-royal-java tracking-wide truncate">Data Administrasi</div>
+            <div class="text-[11px] font-normal text-amber-50/85 truncate font-serif-java italic">Kelola siswa &amp; tagihan</div>
+          </div>
+        </button>
+
+        <!-- Menu 2: Cetak Kartu Pengambilan Rapot -->
+        <div class="space-y-1">
+          <button type="button" id="nav-cetak" onclick="navigateTo('cetak', 'memenuhi')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-all duration-200 text-amber-50/90 hover:bg-amber-200/15 hover:text-goldJava-100 border border-transparent">
+            <div class="w-8 h-8 rounded-lg bg-goldJava-400/25 border border-goldJava-300/45 flex items-center justify-center shrink-0">
+              <i data-lucide="printer" class="w-4 h-4 text-goldJava-200"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-royal-java tracking-wide truncate">Cetak Kartu Rapot</div>
+              <div class="text-[11px] font-normal text-amber-100/75 truncate font-serif-java italic">4 kartu per halaman A4</div>
+            </div>
+            <i id="cetak-chevron" data-lucide="chevron-down" class="w-4 h-4 text-goldJava-200/80 transition-transform duration-200"></i>
+          </button>
+
+          <!-- Sub-menu Cetak -->
+          <div id="cetak-submenu" class="hidden pl-5 pr-1 py-1 space-y-1 border-l border-goldJava-300/50 ml-6">
+            <button type="button" id="subnav-pernama" onclick="navigateTo('cetak', 'pernama')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-amber-50/85 hover:bg-amber-200/15 hover:text-white transition">
+              <span>A. Per Nama Siswa</span>
+              <span id="badge-count-all" class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-200/20 text-goldJava-100 font-bold">0</span>
+            </button>
+            <button type="button" id="subnav-memenuhi" onclick="navigateTo('cetak', 'memenuhi')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-amber-50/85 hover:bg-amber-200/15 hover:text-white transition">
+              <span>B. Memenuhi (&ge;50%)</span>
+              <span id="badge-count-memenuhi" class="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/30 text-emerald-100 font-bold">0</span>
+            </button>
+            <button type="button" id="subnav-belum" onclick="navigateTo('cetak', 'belum')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-amber-50/85 hover:bg-amber-200/15 hover:text-white transition">
+              <span>C. Belum (&lt;50%)</span>
+              <span id="badge-count-belum" class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500/30 text-rose-100 font-bold">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Menu 3: Pengaturan -->
+        <button type="button" id="nav-settings" onclick="navigateTo('settings')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-all duration-200 text-amber-50/90 hover:bg-amber-200/15 hover:text-goldJava-100 border border-transparent">
+          <div class="w-8 h-8 rounded-lg bg-goldJava-400/25 border border-goldJava-300/45 flex items-center justify-center shrink-0">
+            <i data-lucide="settings" class="w-4 h-4 text-goldJava-200"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-royal-java tracking-wide truncate">Pengaturan</div>
+            <div class="text-[11px] font-normal text-amber-100/75 truncate font-serif-java italic">Kop kartu &amp; Supabase</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Footer Status Database Sidebar -->
+      <div class="p-4 m-4 rounded-xl bg-sogan-950/55 border border-goldJava-300/45 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-amber-200/70 font-serif-java italic">Kapasitas Data</span>
+          <span class="px-2 py-0.5 rounded-full bg-goldJava-500/20 text-goldJava-200 font-bold border border-goldJava-400/30">Unlimited</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-[11px] text-amber-100/80">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="sb-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="sb-status-text" class="truncate">Penyimpanan Lokal Aktif</span>
+          </div>
+          <button type="button" onclick="refreshFromSupabase()" title="Muat ulang data dari Supabase" class="p-1 rounded hover:bg-amber-200/15 text-goldJava-200 shrink-0">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="no-print sticky top-0 z-20 bg-[#FFFDF8]/90 backdrop-blur-md border-b border-goldJava-400/60 px-4 sm:px-8 py-4 shadow-xs">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="openMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-amber-100/80 text-sogan-900 border border-goldJava-400/60 hover:bg-amber-200/70">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-goldJava-700">
+                <span>❖</span>
+                <span id="header-school-badge" class="truncate">SMK NEGERI 1 NUSANTARA</span>
+              </div>
+              <h2 id="page-title" class="font-royal-java font-bold text-lg sm:text-xl text-sogan-950 truncate">Data Administrasi</h2>
+              <p id="page-subtitle" class="text-xs text-sogan-600 font-serif-java italic truncate">Kelola data pembayaran siswa &amp; verifikasi syarat minimal 50%</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button type="button" id="btn-header-add-student" onclick="openStudentModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sogan-800 via-sogan-900 to-sogan-950 hover:from-sogan-700 hover:to-sogan-900 text-goldJava-200 border border-goldJava-400 text-xs sm:text-sm font-bold shadow-md shadow-sogan-900/20 transition">
+              <i data-lucide="user-plus" class="w-4 h-4 text-goldJava-300"></i>
+              <span>Tambah Siswa</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- VIEW 0: DASHBOARD ANALYTICS (CHART.JS)                          -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" class="hidden space-y-6">
+          <!-- Banner Sambutan Jawa Classic -->
+          <div class="java-panel rounded-2xl p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/90 border border-goldJava-400/60 text-goldJava-800 text-[11px] font-bold uppercase tracking-widest mb-2">
+                  <span>❖</span>
+                  <span>Ringkasan Eksekutif Administrasi</span>
+                </div>
+                <h3 class="font-royal-java text-xl sm:text-2xl font-bold text-sogan-900">Dashboard Statistik Kelayakan &amp; Keuangan</h3>
+                <p class="text-xs sm:text-sm text-sogan-700 font-serif-java italic mt-1">Visualisasi langsung dari seluruh data administrasi siswa yang tercatat pada sistem.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="navigateTo('data')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-sogan-900 border border-goldJava-400 text-xs font-semibold shadow-xs transition">
+                  <i data-lucide="database" class="w-4 h-4 text-goldJava-700"></i>
+                  <span>Lihat Tabel Data</span>
+                </button>
+                <button type="button" onclick="navigateTo('cetak', 'memenuhi')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sogan-900 hover:bg-sogan-800 text-goldJava-200 border border-goldJava-500/50 text-xs font-semibold shadow-sm transition">
+                  <i data-lucide="printer" class="w-4 h-4 text-goldJava-300"></i>
+                  <span>Cetak Kartu Rapot</span>
+                </button>
+              </div>
+            </div>
+            <div class="java-gold-divider mt-5"></div>
+          </div>
+
+          <!-- 4 Kartu KPI Utama Dashboard -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sogan-600">Total Siswa Terdata</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-100/80 text-sogan-800 border border-goldJava-300 flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-kpi-total" class="font-royal-java text-2xl font-extrabold text-sogan-950">0</span>
+                <span class="text-xs font-medium text-sogan-600">Siswa</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-sogan-600 font-serif-java italic">Seluruh kelas &amp; jurusan</p>
+            </div>
+
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Memenuhi Syarat (&ge;50%)</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-kpi-eligible" class="font-royal-java text-2xl font-extrabold text-emerald-800">0</span>
+                <span id="dash-kpi-eligible-pct" class="text-xs font-bold text-emerald-700">(0%)</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-emerald-700 font-serif-java italic">Berhak cetak kartu pengambilan</p>
+            </div>
+
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-800">Belum Memenuhi (&lt;50%)</span>
+                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-kpi-ineligible" class="font-royal-java text-2xl font-extrabold text-rose-800">0</span>
+                <span id="dash-kpi-ineligible-pct" class="text-xs font-bold text-rose-700">(0%)</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-rose-700 font-serif-java italic">Perlu penyelesaian administrasi</p>
+            </div>
+
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-goldJava-800">Realisasi Pembayaran</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-goldJava-800 border border-goldJava-300 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-kpi-payment-pct" class="font-royal-java text-2xl font-extrabold text-sogan-950">0%</span>
+                <span id="dash-kpi-payment-total" class="text-xs font-semibold text-goldJava-800 truncate">Rp 0</span>
+              </div>
+              <p id="dash-kpi-tagihan-total" class="mt-1.5 text-[11px] text-sogan-600 font-serif-java italic truncate">Dari total tagihan Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Grid Grafik Chart.js -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Grafik 1: Proporsi Kelayakan (Doughnut Chart) -->
+            <div class="java-panel rounded-2xl p-6 flex flex-col">
+              <div class="mb-4">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-goldJava-700">Sebaran Status</span>
+                <h4 class="font-royal-java font-bold text-base text-sogan-900">Proporsi Kelayakan Rapot</h4>
+                <p class="text-xs text-sogan-600 font-serif-java italic">Perbandingan siswa lolos &ge;50% vs belum &lt;50%</p>
+              </div>
+              <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+                <canvas id="chart-eligibility-doughnut"></canvas>
+              </div>
+            </div>
+
+            <!-- Grafik 2: Statistik Kelayakan Per Kelas (Stacked Bar Chart) -->
+            <div class="lg:col-span-2 java-panel rounded-2xl p-6 flex flex-col">
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-goldJava-700">Rekapitulasi Kelas</span>
+                  <h4 class="font-royal-java font-bold text-base text-sogan-900">Perbandingan Kelayakan Siswa Per Kelas</h4>
+                  <p class="text-xs text-sogan-600 font-serif-java italic">Jumlah siswa memenuhi syarat (&ge;50%) dan belum memenuhi (&lt;50%) tiap kelas</p>
+                </div>
+              </div>
+              <div class="relative flex-1 min-h-[260px]">
+                <canvas id="chart-class-bar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grafik 3: Realisasi Keuangan Per Kelas (Bar Chart) -->
+          <div class="java-panel rounded-2xl p-6">
+            <div class="mb-4">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-goldJava-700">Keuangan Administrasi</span>
+              <h4 class="font-royal-java font-bold text-base text-sogan-900">Realisasi Pembayaran vs Sisa Tagihan Per Kelas (Rupiah)</h4>
+              <p class="text-xs text-sogan-600 font-serif-java italic">Akumulasi dana masuk dibandingkan sisa kekurangan administrasi di setiap kelas</p>
+            </div>
+            <div class="relative h-72">
+              <canvas id="chart-finance-bar"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 1: DATA ADMINISTRASI & SYARAT                              -->
+        <!-- =============================================================== -->
+        <section id="view-data" class="space-y-6">
+          <!-- 4 Kartu Ringkasan KPI -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Total Siswa -->
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sogan-600">Total Data Siswa</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-100/80 text-sogan-800 border border-goldJava-300 flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-total-students" class="font-royal-java text-2xl font-extrabold text-sogan-950">0</span>
+                <span class="text-xs font-medium text-sogan-600">Siswa (Unlimited)</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-sogan-600 font-serif-java italic">Kapasitas database tanpa batas</p>
+            </div>
+
+            <!-- Memenuhi Syarat -->
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Memenuhi Syarat</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-eligible-students" class="font-royal-java text-2xl font-extrabold text-emerald-800">0</span>
+                <span class="text-xs font-medium text-emerald-700">Siswa (&ge; 50%)</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-emerald-700 font-serif-java italic">Berhak menerima kartu pengambilan</p>
+            </div>
+
+            <!-- Belum Memenuhi -->
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-800">Belum Memenuhi</span>
+                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-ineligible-students" class="font-royal-java text-2xl font-extrabold text-rose-800">0</span>
+                <span class="text-xs font-medium text-rose-700">Siswa (&lt; 50%)</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-rose-700 font-serif-java italic">Wajib selesaikan kekurangan</p>
+            </div>
+
+            <!-- Total Pembayaran Masuk -->
+            <div class="java-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-goldJava-800">Pembayaran Masuk</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-goldJava-800 border border-goldJava-300 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-3">
+                <span id="kpi-total-paid" class="font-royal-java text-xl sm:text-2xl font-extrabold text-sogan-950">Rp 0</span>
+              </div>
+              <p id="kpi-total-billed" class="mt-1.5 text-[11px] text-sogan-600 font-serif-java italic">Dari total tagihan Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Toolbar Aksi: Pencarian, Filter, Import & Export Excel -->
+          <div class="java-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <!-- Pencarian & Filter -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+                <div class="relative flex-1 max-w-md">
+                  <i data-lucide="search" class="w-4 h-4 text-sogan-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="search-input" type="text" oninput="renderAdminTable()" placeholder="Cari nama siswa, NISN, atau kelas..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 placeholder:text-sogan-400 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600 transition" />
+                </div>
+
+                <select id="filter-status" onchange="renderAdminTable()" class="px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600">
+                  <option value="all">Semua Status Kelayakan</option>
+                  <option value="eligible">Memenuhi Syarat (&ge; 50%)</option>
+                  <option value="ineligible">Belum Memenuhi (&lt; 50%)</option>
+                </select>
+
+                <select id="filter-class" onchange="renderAdminTable()" class="px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600">
+                  <option value="all">Semua Kelas</option>
+                </select>
+              </div>
+
+              <!-- Tombol Excel & Manajemen Data -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadExcelTemplate()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-sogan-800 border border-goldJava-400 text-xs font-semibold transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
+                  <span>Unduh Template</span>
+                </button>
+
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 text-sogan-900 border border-goldJava-500/60 text-xs font-semibold transition">
+                  <i data-lucide="upload" class="w-4 h-4 text-sogan-800"></i>
+                  <span>Import Excel</span>
+                  <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" />
+                </label>
+
+                <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-amber-50 border border-emerald-600 text-xs font-semibold transition shadow-xs">
+                  <i data-lucide="download" class="w-4 h-4 text-goldJava-300"></i>
+                  <span>Export Excel</span>
+                </button>
+
+                <button type="button" onclick="openClearAllModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-semibold transition" title="Hapus seluruh data siswa">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  <span>Hapus Semua Data</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Data Administrasi -->
+          <div class="java-panel rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-gradient-to-r from-sogan-950 via-sogan-900 to-sogan-950 border-b-2 border-goldJava-500/60 text-[11px] font-bold uppercase tracking-wider text-goldJava-200 font-royal-java">
+                    <th class="py-3.5 px-4 text-center w-12">No</th>
+                    <th class="py-3.5 px-4">NISN</th>
+                    <th class="py-3.5 px-4">Nama Siswa</th>
+                    <th class="py-3.5 px-4">Kelas</th>
+                    <th class="py-3.5 px-4 text-right">Total Tagihan</th>
+                    <th class="py-3.5 px-4 text-right">Sudah Dibayar</th>
+                    <th class="py-3.5 px-4 text-right">Sisa Kekurangan</th>
+                    <th class="py-3.5 px-4 text-center w-36">Persentase</th>
+                    <th class="py-3.5 px-4 text-center">Status Syarat</th>
+                    <th class="py-3.5 px-4 text-center w-28">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-table-body" class="divide-y divide-goldJava-300/40 text-sm">
+                  <!-- Baris dirender secara dinamis oleh JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty State jika tidak ada hasil -->
+            <div id="admin-empty-state" class="hidden py-14 px-4 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-amber-100/80 text-sogan-700 border border-goldJava-300 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="folder-open" class="w-7 h-7"></i>
+              </div>
+              <h3 class="font-royal-java font-bold text-sogan-900 text-base">Belum Ada Data Siswa</h3>
+              <p class="text-xs text-sogan-600 font-serif-java italic max-w-md mx-auto mt-1">Tambahkan data siswa secara manual melalui tombol <strong>Tambah Siswa</strong> atau unggah file Excel menggunakan fitur <strong>Import Excel</strong>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 2: CETAK KARTU PENGAMBILAN RAPOT                           -->
+        <!-- =============================================================== -->
+        <section id="view-cetak" class="hidden space-y-6">
+          <!-- Panel Kontrol Cetak (Tidak ikut tercetak) -->
+          <div class="no-print java-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <!-- Tab Sub-Menu Cetak -->
+              <div class="flex flex-wrap items-center gap-2 bg-[#EFE4CE] p-1.5 rounded-xl border border-goldJava-400/50">
+                <button type="button" id="tab-cetak-pernama" onclick="setCetakSubTab('pernama')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                  <span>A. Cetak Per Nama Siswa</span>
+                </button>
+                <button type="button" id="tab-cetak-memenuhi" onclick="setCetakSubTab('memenuhi')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                  <span>B. Memenuhi Syarat (&ge;50%)</span>
+                  <span id="tab-count-memenuhi" class="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-bold">0</span>
+                </button>
+                <button type="button" id="tab-cetak-belum" onclick="setCetakSubTab('belum')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                  <span>C. Belum Memenuhi (&lt;50%)</span>
+                  <span id="tab-count-belum" class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-800 font-bold">0</span>
+                </button>
+              </div>
+
+              <!-- Filter Kelas & Tombol Print A4 -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="relative">
+                  <i data-lucide="filter" class="w-3.5 h-3.5 text-sogan-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <select id="print-class-filter" onchange="onPrintClassFilterChange()" aria-label="Pilih Kelas untuk Dicetak" class="pl-8 pr-4 py-2.5 rounded-xl bg-white border border-goldJava-400 text-xs font-semibold text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600 shadow-xs">
+                    <option value="all">Semua Kelas</option>
+                  </select>
+                </div>
+
+                <button type="button" id="btn-print-a4" onclick="printA4Page()" class="relative z-10 cursor-pointer inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sogan-800 via-sogan-900 to-sogan-950 hover:from-sogan-700 hover:to-sogan-900 text-goldJava-200 border border-goldJava-400 text-xs sm:text-sm font-bold shadow-lg shadow-sogan-900/30 transition active:scale-[0.98]">
+                  <i data-lucide="printer" class="w-4 h-4 text-goldJava-300"></i>
+                  <span>Cetak Halaman A4 Sekarang</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Pencarian Cepat Per Nama Siswa (Hanya muncul pada sub-tab A) -->
+            <div id="pernama-selector-panel" class="pt-4 border-t border-goldJava-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-sogan-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="print-name-search" type="text" oninput="renderPrintArea()" placeholder="Ketik nama siswa atau NISN untuk menyaring kartu..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-goldJava-400/70 text-xs text-sogan-900 placeholder:text-sogan-400 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600 transition" />
+              </div>
+              <p class="text-[11px] text-sogan-700 font-serif-java italic">Menampilkan seluruh kartu siswa dalam susunan 4 kartu per halaman A4 (2 kolom &times; 2 baris).</p>
+            </div>
+
+            <!-- Info Sub-Tab B & C -->
+            <div id="bulk-print-info" class="hidden pt-3 border-t border-goldJava-300/60 flex flex-wrap items-center justify-between gap-2 text-xs text-sogan-800">
+              <p id="bulk-print-desc" class="font-serif-java italic">Menampilkan seluruh siswa yang memenuhi syarat administrasi (&ge; 50%) dalam format A4 (4 kartu per halaman).</p>
+              <span id="bulk-print-badge" class="px-3 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">0 Kartu Siap Cetak</span>
+            </div>
+          </div>
+
+          <!-- Area Pratinjau & Cetak A4 (4 Kartu Per Halaman = 2 Kolom x 2 Baris) -->
+          <div id="print-area" class="space-y-6">
+            <!-- Halaman A4 dirender dinamis di sini -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 3: PENGATURAN & SUPABASE                                   -->
+        <!-- =============================================================== -->
+        <section id="view-settings" class="hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Kolom Kiri: Identitas Sekolah & Kartu -->
+            <div class="java-panel rounded-2xl p-6 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-sogan-900 border border-goldJava-400 flex items-center justify-center">
+                  <i data-lucide="school" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-royal-java font-bold text-sogan-900 text-sm">Identitas Kop Kartu</h3>
+                  <p class="text-xs text-sogan-600 font-serif-java italic">Tampil pada setiap kartu pengambilan rapot</p>
+                </div>
+              </div>
+              <div class="java-gold-divider"></div>
+
+              <div class="space-y-3 pt-1">
+                <!-- Upload Logo Sekolah -->
+                <div>
+                  <label class="block text-xs font-semibold text-sogan-800 mb-1.5">Logo Sekolah / Lembaga</label>
+                  <div class="flex items-center gap-3 p-3 rounded-xl bg-amber-50/70 border border-goldJava-400/60">
+                    <div id="settings-logo-preview" class="w-12 h-12 rounded-xl bg-sogan-900 text-goldJava-300 flex items-center justify-center shrink-0 border border-goldJava-500 overflow-hidden">
+                      <svg class="w-7 h-7" viewBox="0 0 32 32" fill="currentColor">
+                        <path d="M16 2C11.5 8 6 14.5 6 22c0 2.5 2 4 4.5 4h11c2.5 0 4.5-1.5 4.5-4 0-7.5-5.5-14-10-20zm0 5.5c2.8 4.2 6.2 8.8 6.2 14.2 0 .9-.7 1.3-1.7 1.3h-9c-1 0-1.7-.4-1.7-1.3 0-5.4 3.4-10 6.2-14.2z"/>
+                      </svg>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200/80 text-sogan-900 border border-goldJava-500/70 text-xs font-semibold transition">
+                          <i data-lucide="image-plus" class="w-3.5 h-3.5 text-sogan-800"></i>
+                          <span>Upload Logo</span>
+                          <input id="school-logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="handleLogoUpload(event)" class="hidden" />
+                        </label>
+                        <button type="button" id="btn-remove-logo" onclick="removeSchoolLogo()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-semibold transition">
+                          <i data-lucide="trash-2" class="w-3 h-3"></i>
+                          <span>Reset</span>
+                        </button>
+                      </div>
+                      <p class="text-[11px] text-sogan-600 font-serif-java italic">Format PNG/JPG/SVG (disarankan rasio 1:1)</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-sogan-800 mb-1">Nama Sekolah / Lembaga</label>
+                  <input id="school-name-input" type="text" value="SMK NEGERI 1 NUSANTARA" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-sogan-800 mb-1">Tahun Pelajaran &amp; Semester</label>
+                  <input id="school-year-input" type="text" value="Tahun Pelajaran 2024 / 2025 - Semester Genap" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+                </div>
+                <button type="button" onclick="saveSchoolIdentity()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sogan-900 hover:bg-sogan-800 text-goldJava-200 border border-goldJava-500/50 text-xs font-semibold transition">
+                  <i data-lucide="save" class="w-3.5 h-3.5 text-goldJava-300"></i>
+                  <span>Simpan Identitas Kartu</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Koneksi Supabase -->
+            <div class="lg:col-span-2 java-panel rounded-2xl p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center justify-center">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-royal-java font-bold text-sogan-900 text-sm">Koneksi Database Supabase</h3>
+                    <p class="text-xs text-sogan-600 font-serif-java italic">Simpan &amp; sinkronkan data siswa ke cloud Supabase secara otomatis</p>
+                  </div>
+                </div>
+                <span id="settings-sb-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-sogan-800 border border-goldJava-400/60">Belum Terhubung</span>
+              </div>
+              <div class="java-gold-divider"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-sogan-800 mb-1">Supabase Project URL</label>
+                  <input id="sb-url-input" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-sogan-800 mb-1">Supabase Anon Public Key</label>
+                  <input id="sb-key-input" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="connectSupabaseFromUI()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-amber-50 border border-emerald-600 text-xs font-semibold transition">
+                  <i data-lucide="plug-zap" class="w-4 h-4 text-goldJava-300"></i>
+                  <span>Simpan &amp; Hubungkan Supabase</span>
+                </button>
+                <button type="button" onclick="syncLocalToSupabase()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-sogan-900 border border-goldJava-400 text-xs font-semibold transition">
+                  <i data-lucide="refresh-cw" class="w-4 h-4 text-sogan-700"></i>
+                  <span>Sinkronkan Data ke Cloud</span>
+                </button>
+                <button type="button" onclick="refreshFromSupabase()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-sogan-900 border border-goldJava-400 text-xs font-semibold transition">
+                  <i data-lucide="cloud-download" class="w-4 h-4 text-sogan-800"></i>
+                  <span>Tarik Data dari Cloud</span>
+                </button>
+                <button type="button" onclick="disconnectSupabase()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-semibold transition">
+                  <i data-lucide="unplug" class="w-4 h-4"></i>
+                  <span>Putuskan Koneksi</span>
+                </button>
+              </div>
+
+              <!-- Skema SQL Supabase Lengkap dengan RLS Policy -->
+              <div class="bg-sogan-950 text-amber-100 rounded-xl p-4 space-y-2 border border-goldJava-500/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-goldJava-300 font-royal-java">SQL Skema Tabel &amp; RLS Policy Supabase (siswa_administrasi)</span>
+                  <button type="button" onclick="copySqlSnippet()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sogan-800 hover:bg-sogan-700 text-goldJava-200 border border-goldJava-500/40 text-[11px] font-medium transition">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                    <span>Salin SQL</span>
+                  </button>
+                </div>
+                <pre id="supabase-sql-code" class="text-[11px] font-mono text-amber-100/90 overflow-x-auto leading-relaxed">CREATE TABLE IF NOT EXISTS public.siswa_administrasi (
+  id TEXT PRIMARY KEY,
+  nisn TEXT NOT NULL,
+  nama TEXT NOT NULL,
+  kelas TEXT NOT NULL,
+  total_tagihan BIGINT DEFAULT 0,
+  sudah_dibayar BIGINT DEFAULT 0,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.siswa_administrasi ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow all access to siswa_administrasi" ON public.siswa_administrasi;
+CREATE POLICY "Allow all access to siswa_administrasi"
+  ON public.siswa_administrasi
+  FOR ALL
+  USING (true)
+  WITH CHECK (true);</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL TAMBAH / EDIT SISWA                                               -->
+  <!-- ======================================================================= -->
+  <div id="student-modal" class="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="java-panel rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-goldJava-700">Formulir Administrasi</span>
+          <h3 id="student-modal-title" class="font-royal-java font-bold text-lg text-sogan-950">Tambah Data Siswa</h3>
+        </div>
+        <button type="button" onclick="closeStudentModal()" class="p-2 rounded-xl text-sogan-600 hover:bg-amber-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="java-gold-divider"></div>
+
+      <form id="student-form" onsubmit="handleStudentFormSubmit(event)" class="space-y-4">
+        <input type="hidden" id="student-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-sogan-800 mb-1">NISN <span class="text-rose-600">*</span></label>
+            <input id="student-nisn" type="text" required placeholder="Contoh: 0081234567" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sogan-800 mb-1">Kelas <span class="text-rose-600">*</span></label>
+            <input id="student-kelas" type="text" required placeholder="Contoh: X AKL 1" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-sogan-800 mb-1">Nama Lengkap Siswa <span class="text-rose-600">*</span></label>
+          <input id="student-nama" type="text" required placeholder="Contoh: Raden Mas Bagus Santoso" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-sogan-800 mb-1">Total Tagihan (Rp) <span class="text-rose-600">*</span></label>
+            <input id="student-tagihan" type="number" min="0" step="1000" required oninput="updateModalPreview()" placeholder="1500000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sogan-800 mb-1">Sudah Dibayar (Rp) <span class="text-rose-600">*</span></label>
+            <input id="student-dibayar" type="number" min="0" step="1000" required oninput="updateModalPreview()" placeholder="1000000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-goldJava-400/70 text-sm text-sogan-900 focus:outline-none focus:ring-2 focus:ring-goldJava-500/30 focus:border-goldJava-600" />
+          </div>
+        </div>
+
+        <!-- Pratinjau Kalkulasi Otomatis -->
+        <div class="p-3.5 rounded-xl bg-amber-100/70 border border-goldJava-400/60 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-sogan-700">Sisa Kekurangan:</span>
+            <strong id="modal-preview-sisa" class="text-sogan-950 ml-1">Rp 0</strong>
+          </div>
+          <div>
+            <span class="text-sogan-700">Persentase:</span>
+            <strong id="modal-preview-pct" class="text-emerald-800 ml-1">0%</strong>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeStudentModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-sogan-800 border border-goldJava-400 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sogan-900 hover:bg-sogan-800 text-goldJava-200 border border-goldJava-400 text-xs font-bold shadow-sm">Simpan Data Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL KONFIRMASI HAPUS (CUSTOM MODAL TANPA ALERT/CONFIRM)               -->
+  <!-- ======================================================================= -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="java-panel rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-700 border border-rose-300 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="font-royal-java font-bold text-base text-sogan-950">Konfirmasi Hapus</h3>
+          <p id="confirm-modal-desc" class="text-xs text-sogan-700 mt-0.5">Apakah Anda yakin ingin menghapus data ini?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-amber-50 text-sogan-800 border border-goldJava-400 text-xs font-semibold">Batal</button>
+        <button type="button" id="confirm-modal-btn" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-xs">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TOAST NOTIFICATION                                                      -->
+  <!-- ======================================================================= -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- LOGIKA JAVASCRIPT LENGKAP & INTEGRASI SUPABASE                          -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // KUNCI PENYIMPANAN LOKAL & DATA DEFAULT
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SB_CONFIG: 'rapot_java_supabase_config_v1',
+      SCHOOL_IDENTITY: 'rapot_java_school_identity_v1',
+      LOCAL_STUDENTS: 'rapot_java_local_students_v1'
+    };
+
+    const DEFAULT_STUDENTS = [
+      { id: 'std-1', nisn: '0081102001', nama: 'Raden Ajeng Kartika Sari', kelas: 'X AKL 1', total_tagihan: 1500000, sudah_dibayar: 1500000 },
+      { id: 'std-2', nisn: '0081102002', nama: 'Bagus Prakoso Wibowo', kelas: 'X AKL 1', total_tagihan: 1500000, sudah_dibayar: 900000 },
+      { id: 'std-3', nisn: '0081102003', nama: 'Sekar Ayu Larasati', kelas: 'X AKL 1', total_tagihan: 1500000, sudah_dibayar: 750000 },
+      { id: 'std-4', nisn: '0081102004', nama: 'Dimas Arya Nugraha', kelas: 'X AKL 1', total_tagihan: 1500000, sudah_dibayar: 450000 },
+      { id: 'std-5', nisn: '0081102005', nama: 'Nawang Wulan Kusuma', kelas: 'XI TKJ 1', total_tagihan: 1800000, sudah_dibayar: 1800000 },
+      { id: 'std-6', nisn: '0081102006', nama: 'Galih Satria Pamungkas', kelas: 'XI TKJ 1', total_tagihan: 1800000, sudah_dibayar: 1000000 },
+      { id: 'std-7', nisn: '0081102007', nama: 'Ratna Dewi Puspitasari', kelas: 'XI TKJ 1', total_tagihan: 1800000, sudah_dibayar: 600000 },
+      { id: 'std-8', nisn: '0081102008', nama: 'Bayu Aji Saputra', kelas: 'XI TKJ 1', total_tagihan: 1800000, sudah_dibayar: 900000 },
+      { id: 'std-9', nisn: '0071102009', nama: 'Endah Sri Rahayu', kelas: 'XII RPL 1', total_tagihan: 2000000, sudah_dibayar: 2000000 },
+      { id: 'std-10', nisn: '0071102010', nama: 'Wahyu Hidayatulloh', kelas: 'XII RPL 1', total_tagihan: 2000000, sudah_dibayar: 1200000 },
+      { id: 'std-11', nisn: '0071102011', nama: 'Diah Ayu Permatasari', kelas: 'XII RPL 1', total_tagihan: 2000000, sudah_dibayar: 500000 },
+      { id: 'std-12', nisn: '0071102012', nama: 'Panji Kusuma Wardhana', kelas: 'XII RPL 1', total_tagihan: 2000000, sudah_dibayar: 1000000 }
+    ];
+
+    let students = [];
+    let currentPage = 'data';
+    let currentCetakSubTab = 'memenuhi';
+    let schoolIdentity = {
+      name: 'SMK NEGERI 1 NUSANTARA',
+      year: 'Tahun Pelajaran 2024 / 2025 - Semester Genap',
+      logoDataUrl: ''
+    };
+
+    let supabaseClient = null;
+    let supabaseConfig = { url: '', key: '' };
+    let realtimeChannel = null;
+
+    // Instance Chart.js
+    let chartDoughnutInstance = null;
+    let chartClassBarInstance = null;
+    let chartFinanceBarInstance = null;
+
+    // =========================================================================
+    // HELPER FORMATTER & KALKULASI
+    // =========================================================================
+    function formatRupiah(amount) {
+      const num = Number(amount) || 0;
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function enrichStudent(s) {
+      const tagihan = Math.max(0, Number(s.total_tagihan) || 0);
+      const dibayar = Math.max(0, Number(s.sudah_dibayar) || 0);
+      const sisa = Math.max(0, tagihan - dibayar);
+      const percentage = tagihan > 0 ? Math.min(100, Math.round((dibayar / tagihan) * 100)) : 100;
+      const isEligible = percentage >= 50;
+      return {
+        ...s,
+        total_tagihan: tagihan,
+        sudah_dibayar: dibayar,
+        sisa,
+        percentage,
+        isEligible
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-sogan-950 text-goldJava-200 border-goldJava-400',
+        error: 'bg-rose-900 text-rose-100 border-rose-400',
+        info: 'bg-emerald-900 text-emerald-100 border-emerald-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span>❖</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // PERSISTENSI LOKAL & IDENTITAS SEKOLAH
+    // =========================================================================
+    function loadSavedPreferences() {
+      try {
+        const savedSchool = localStorage.getItem(STORAGE_KEYS.SCHOOL_IDENTITY);
+        if (savedSchool) {
+          const parsedSchool = JSON.parse(savedSchool);
+          schoolIdentity = {
+            name: parsedSchool.name || schoolIdentity.name,
+            year: parsedSchool.year || schoolIdentity.year,
+            logoDataUrl: parsedSchool.logoDataUrl || ''
+          };
+        }
+      } catch (err) {
+        console.warn('Gagal memuat identitas sekolah:', err);
+      }
+
+      const nameInput = document.getElementById('school-name-input');
+      const yearInput = document.getElementById('school-year-input');
+      const badgeEl = document.getElementById('header-school-badge');
+      if (nameInput) nameInput.value = schoolIdentity.name;
+      if (yearInput) yearInput.value = schoolIdentity.year;
+      if (badgeEl) badgeEl.textContent = schoolIdentity.name;
+      updateLogoUI();
+
+      try {
+        const savedSb = localStorage.getItem(STORAGE_KEYS.SB_CONFIG);
+        if (savedSb) {
+          const parsedSb = JSON.parse(savedSb);
+          if (parsedSb.url && parsedSb.key) {
+            supabaseConfig = { url: parsedSb.url, key: parsedSb.key };
+            const urlInput = document.getElementById('sb-url-input');
+            const keyInput = document.getElementById('sb-key-input');
+            if (urlInput) urlInput.value = supabaseConfig.url;
+            if (keyInput) keyInput.value = supabaseConfig.key;
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal memuat konfigurasi Supabase:', err);
+      }
+    }
+
+    function persistSchoolIdentity() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SCHOOL_IDENTITY, JSON.stringify(schoolIdentity));
+      } catch (err) {
+        console.warn('Gagal menyimpan identitas sekolah:', err);
+      }
+    }
+
+    function persistLocalStudents() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_STUDENTS, JSON.stringify(students));
+      } catch (err) {
+        console.warn('Gagal menyimpan data lokal:', err);
+      }
+    }
+
+    function initLocalStudents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_STUDENTS);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            students = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal membaca data lokal:', err);
+      }
+      students = DEFAULT_STUDENTS.map(item => ({ ...item }));
+      persistLocalStudents();
+    }
+
+    function saveSchoolIdentity() {
+      const nameVal = document.getElementById('school-name-input')?.value.trim();
+      const yearVal = document.getElementById('school-year-input')?.value.trim();
+      if (nameVal) schoolIdentity.name = nameVal;
+      if (yearVal) schoolIdentity.year = yearVal;
+
+      persistSchoolIdentity();
+
+      const badge = document.getElementById('header-school-badge');
+      if (badge) badge.textContent = schoolIdentity.name;
+
+      updateLogoUI();
+      renderPrintArea();
+      showToast('Identitas & logo kop kartu berhasil disimpan.');
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Harap pilih file gambar yang valid (PNG, JPG, WEBP, atau SVG).', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 2 MB agar ringan saat dicetak.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        schoolIdentity.logoDataUrl = e.target?.result || '';
+        persistSchoolIdentity();
+        updateLogoUI();
+        renderPrintArea();
+        showToast('Logo sekolah berhasil diunggah dan diterapkan ke kartu.');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removeSchoolLogo() {
+      schoolIdentity.logoDataUrl = '';
+      persistSchoolIdentity();
+      updateLogoUI();
+      renderPrintArea();
+      showToast('Logo sekolah dikembalikan ke ikon Gunungan bawaan.');
+    }
+
+    // =========================================================================
+    // NAVIGASI HALAMAN & SIDEBAR RESPONSIVE
+    // =========================================================================
+    function openMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (sidebar) sidebar.classList.remove('-translate-x-full');
+      if (backdrop) backdrop.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (sidebar) sidebar.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function navigateTo(page, subTab = null) {
+      currentPage = page;
+
+      const views = ['dashboard', 'data', 'cetak', 'settings'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== page);
+      });
+
+      const navButtons = ['dashboard', 'data', 'cetak', 'settings'];
+      const activeNavClass = 'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-goldJava-500/45 via-goldJava-400/30 to-amber-300/15 text-goldJava-100 border border-goldJava-300/70 shadow-sm';
+      const inactiveNavClass = 'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-all duration-200 text-amber-50/90 hover:bg-amber-200/15 hover:text-goldJava-100 border border-transparent';
+
+      navButtons.forEach(n => {
+        const btn = document.getElementById(`nav-${n}`);
+        if (btn) btn.className = n === page ? activeNavClass : inactiveNavClass;
+      });
+
+      const cetakSubmenu = document.getElementById('cetak-submenu');
+      const cetakChevron = document.getElementById('cetak-chevron');
+      if (cetakSubmenu) cetakSubmenu.classList.toggle('hidden', page !== 'cetak');
+      if (cetakChevron) cetakChevron.style.transform = page === 'cetak' ? 'rotate(180deg)' : 'rotate(0deg)';
+
+      const headerAddBtn = document.getElementById('btn-header-add-student');
+      if (headerAddBtn) {
+        headerAddBtn.classList.toggle('hidden', page === 'dashboard' || page === 'cetak');
+      }
+
+      const pageMeta = {
+        dashboard: {
+          title: 'Dashboard',
+          subtitle: 'Grafik statistik kelayakan & realisasi keuangan administrasi siswa'
+        },
+        data: {
+          title: 'Data Administrasi',
+          subtitle: 'Kelola data pembayaran siswa & verifikasi syarat minimal 50%'
+        },
+        cetak: {
+          title: 'Cetak Kartu Pengambilan Rapot',
+          subtitle: 'Pratinjau & cetak kartu berornamen Jawa Classic (4 kartu per halaman A4)'
+        },
+        settings: {
+          title: 'Pengaturan',
+          subtitle: 'Sesuaikan logo, identitas kop kartu & koneksi database Supabase'
+        }
+      };
+
+      const titleEl = document.getElementById('page-title');
+      const subtitleEl = document.getElementById('page-subtitle');
+      if (titleEl && pageMeta[page]) titleEl.textContent = pageMeta[page].title;
+      if (subtitleEl && pageMeta[page]) subtitleEl.textContent = pageMeta[page].subtitle;
+
+      if (page === 'cetak') {
+        setCetakSubTab(subTab || currentCetakSubTab || 'memenuhi');
+      } else if (page === 'dashboard') {
+        renderDashboardCharts();
+      } else if (page === 'data') {
+        renderAdminTable();
+      }
+
+      closeMobileSidebar();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateLogoUI() {
+      const previewEl = document.getElementById('settings-logo-preview');
+      const sidebarLogoEl = document.getElementById('sidebar-logo-box');
+      const removeBtn = document.getElementById('btn-remove-logo');
+
+      const defaultGununganSidebar = `
+        <svg class="w-7 h-7 text-sogan-950" viewBox="0 0 32 32" fill="currentColor">
+          <path d="M16 2C11.5 8 6 14.5 6 22c0 2.5 2 4 4.5 4h11c2.5 0 4.5-1.5 4.5-4 0-7.5-5.5-14-10-20zm0 5.5c2.8 4.2 6.2 8.8 6.2 14.2 0 .9-.7 1.3-1.7 1.3h-9c-1 0-1.7-.4-1.7-1.3 0-5.4 3.4-10 6.2-14.2z"/>
+          <path d="M14.8 13h2.4v12h-2.4z"/>
+          <circle cx="16" cy="11.5" r="1.6"/>
+        </svg>`;
+
+      const defaultGununganCard = `
+        <svg class="w-7 h-7" viewBox="0 0 32 32" fill="currentColor">
+          <path d="M16 2C11.5 8 6 14.5 6 22c0 2.5 2 4 4.5 4h11c2.5 0 4.5-1.5 4.5-4 0-7.5-5.5-14-10-20zm0 5.5c2.8 4.2 6.2 8.8 6.2 14.2 0 .9-.7 1.3-1.7 1.3h-9c-1 0-1.7-.4-1.7-1.3 0-5.4 3.4-10 6.2-14.2z"/>
+        </svg>`;
+
+      if (schoolIdentity.logoDataUrl) {
+        if (previewEl) {
+          previewEl.className = 'w-12 h-12 rounded-xl bg-white flex items-center justify-center shrink-0 border border-goldJava-500 overflow-hidden p-1';
+          previewEl.innerHTML = `<img src="${schoolIdentity.logoDataUrl}" alt="Logo Sekolah" class="w-full h-full object-contain" />`;
+        }
+        if (sidebarLogoEl) {
+          sidebarLogoEl.className = 'w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-lg shadow-black/50 border-2 border-goldJava-300 shrink-0 overflow-hidden p-1';
+          sidebarLogoEl.innerHTML = `<img src="${schoolIdentity.logoDataUrl}" alt="Logo Sekolah" class="w-full h-full object-contain" />`;
+        }
+        if (removeBtn) removeBtn.classList.remove('hidden');
+      } else {
+        if (previewEl) {
+          previewEl.className = 'w-12 h-12 rounded-xl bg-sogan-900 text-goldJava-300 flex items-center justify-center shrink-0 border border-goldJava-500 overflow-hidden';
+          previewEl.innerHTML = defaultGununganCard;
+        }
+        if (sidebarLogoEl) {
+          sidebarLogoEl.className = 'w-12 h-12 rounded-2xl bg-gradient-to-br from-goldJava-400 via-goldJava-600 to-sogan-800 flex items-center justify-center shadow-lg shadow-black/50 border border-goldJava-300/70 shrink-0 overflow-hidden';
+          sidebarLogoEl.innerHTML = defaultGununganSidebar;
+        }
+        if (removeBtn) removeBtn.classList.add('hidden');
+      }
+    }
+
+    function setCetakSubTab(subTab) {
+      currentCetakSubTab = subTab;
+
+      const tabs = ['pernama', 'memenuhi', 'belum'];
+      tabs.forEach(t => {
+        const tabBtn = document.getElementById(`tab-cetak-${t}`);
+        const subNavBtn = document.getElementById(`subnav-${t}`);
+        const isActive = t === subTab;
+
+        if (tabBtn) {
+          tabBtn.className = isActive
+            ? 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-sogan-900 text-goldJava-200 border border-goldJava-400 shadow-xs'
+            : 'px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2 text-sogan-800 hover:bg-white/70';
+        }
+        if (subNavBtn) {
+          subNavBtn.className = isActive
+            ? 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold bg-goldJava-400/35 text-goldJava-100 border border-goldJava-300/60 transition'
+            : 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-amber-50/85 hover:bg-amber-200/15 hover:text-white transition';
+        }
+      });
+
+      const pernamaPanel = document.getElementById('pernama-selector-panel');
+      const bulkInfo = document.getElementById('bulk-print-info');
+      const bulkDesc = document.getElementById('bulk-print-desc');
+
+      if (pernamaPanel) pernamaPanel.classList.toggle('hidden', subTab !== 'pernama');
+      if (bulkInfo) bulkInfo.classList.toggle('hidden', subTab === 'pernama');
+
+      if (bulkDesc) {
+        if (subTab === 'memenuhi') {
+          bulkDesc.innerHTML = 'Menampilkan seluruh siswa yang <strong>memenuhi syarat administrasi (&ge; 50%)</strong> dalam format A4 (4 kartu per halaman).';
+        } else if (subTab === 'belum') {
+          bulkDesc.innerHTML = 'Menampilkan seluruh siswa yang <strong>belum memenuhi syarat administrasi (&lt; 50%)</strong> dalam format A4 (4 kartu per halaman).';
+        }
+      }
+
+      updateDynamicCounters();
+      renderPrintArea();
+    }
+
+    function onPrintClassFilterChange() {
+      updateDynamicCounters();
+      renderPrintArea();
+    }
+
+    // =========================================================================
+    // REFRESH SEMUA KOMPONEN UI & PENGHITUNG DINAMIS
+    // =========================================================================
+    function refreshAllUI() {
+      const enriched = students.map(enrichStudent);
+      const total = enriched.length;
+      const eligible = enriched.filter(s => s.isEligible);
+      const ineligible = enriched.filter(s => !s.isEligible);
+
+      const totalBilled = enriched.reduce((sum, s) => sum + s.total_tagihan, 0);
+      const totalPaid = enriched.reduce((sum, s) => sum + s.sudah_dibayar, 0);
+
+      const setElText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setElText('kpi-total-students', total);
+      setElText('kpi-eligible-students', eligible.length);
+      setElText('kpi-ineligible-students', ineligible.length);
+      setElText('kpi-total-paid', formatRupiah(totalPaid));
+      setElText('kpi-total-billed', `Dari total tagihan ${formatRupiah(totalBilled)}`);
+
+      updateClassDropdowns(enriched);
+      updateDynamicCounters();
+
+      renderAdminTable();
+      if (currentPage === 'cetak') renderPrintArea();
+      if (currentPage === 'dashboard') renderDashboardCharts();
+    }
+
+    function updateClassDropdowns(enriched) {
+      const classes = [...new Set(enriched.map(s => s.kelas).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+
+      const adminFilter = document.getElementById('filter-class');
+      if (adminFilter) {
+        const prevVal = adminFilter.value || 'all';
+        adminFilter.innerHTML = `<option value="all">Semua Kelas (${enriched.length})</option>` +
+          classes.map(cls => {
+            const count = enriched.filter(s => s.kelas === cls).length;
+            return `<option value="${escapeHtml(cls)}">${escapeHtml(cls)} (${count})</option>`;
+          }).join('');
+        if ([...adminFilter.options].some(o => o.value === prevVal)) {
+          adminFilter.value = prevVal;
+        }
+      }
+
+      const printFilter = document.getElementById('print-class-filter');
+      if (printFilter) {
+        const prevPrintVal = printFilter.value || 'all';
+        const filteredByTab = enriched.filter(s => {
+          if (currentCetakSubTab === 'memenuhi') return s.isEligible;
+          if (currentCetakSubTab === 'belum') return !s.isEligible;
+          return true;
+        });
+
+        printFilter.innerHTML = `<option value="all">Semua Kelas (${filteredByTab.length})</option>` +
+          classes.map(cls => {
+            const count = filteredByTab.filter(s => s.kelas === cls).length;
+            return `<option value="${escapeHtml(cls)}">${escapeHtml(cls)} (${count})</option>`;
+          }).join('');
+
+        if ([...printFilter.options].some(o => o.value === prevPrintVal)) {
+          printFilter.value = prevPrintVal;
+        } else {
+          printFilter.value = 'all';
+        }
+      }
+    }
+
+    function updateDynamicCounters() {
+      const enriched = students.map(enrichStudent);
+      const selectedClass = document.getElementById('print-class-filter')?.value || 'all';
+
+      const scopeList = selectedClass === 'all'
+        ? enriched
+        : enriched.filter(s => s.kelas === selectedClass);
+
+      const allCount = scopeList.length;
+      const memenuhiCount = scopeList.filter(s => s.isEligible).length;
+      const belumCount = scopeList.filter(s => !s.isEligible).length;
+
+      const setElText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setElText('badge-count-all', allCount);
+      setElText('badge-count-memenuhi', memenuhiCount);
+      setElText('badge-count-belum', belumCount);
+      setElText('tab-count-memenuhi', memenuhiCount);
+      setElText('tab-count-belum', belumCount);
+
+      updateClassDropdowns(enriched);
+    }
+
+    // =========================================================================
+    // TABEL DATA ADMINISTRASI
+    // =========================================================================
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-table-body');
+      const emptyState = document.getElementById('admin-empty-state');
+      if (!tbody) return;
+
+      const searchTerm = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('filter-status')?.value || 'all';
+      const classFilter = document.getElementById('filter-class')?.value || 'all';
+
+      const filtered = students.map(enrichStudent).filter(s => {
+        const matchesSearch = !searchTerm ||
+          s.nama.toLowerCase().includes(searchTerm) ||
+          s.nisn.toLowerCase().includes(searchTerm) ||
+          s.kelas.toLowerCase().includes(searchTerm);
+
+        const matchesStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'eligible' && s.isEligible) ||
+          (statusFilter === 'ineligible' && !s.isEligible);
+
+        const matchesClass = classFilter === 'all' || s.kelas === classFilter;
+
+        return matchesSearch && matchesStatus && matchesClass;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const progressColor = s.percentage >= 100
+          ? 'bg-emerald-600'
+          : s.isEligible
+            ? 'bg-amber-600'
+            : 'bg-rose-600';
+
+        const statusBadge = s.isEligible
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Memenuhi</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200"><i data-lucide="x-circle" class="w-3 h-3"></i> Belum</span>`;
+
+        return `
+          <tr class="hover:bg-amber-100/40 transition">
+            <td class="py-3 px-4 text-center text-xs font-semibold text-sogan-700">${idx + 1}</td>
+            <td class="py-3 px-4 font-mono text-xs text-sogan-800">${escapeHtml(s.nisn)}</td>
+            <td class="py-3 px-4 font-semibold text-sogan-950">${escapeHtml(s.nama)}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-sogan-900 border border-goldJava-300 text-xs font-semibold">${escapeHtml(s.kelas)}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-medium text-sogan-800">${formatRupiah(s.total_tagihan)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-800">${formatRupiah(s.sudah_dibayar)}</td>
+            <td class="py-3 px-4 text-right font-semibold ${s.sisa > 0 ? 'text-rose-700' : 'text-sogan-500'}">${formatRupiah(s.sisa)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 rounded-full bg-amber-200/70 overflow-hidden">
+                  <div class="h-full ${progressColor} rounded-full" style="width: ${s.percentage}%"></div>
+                </div>
+                <span class="text-xs font-bold text-sogan-900 w-9 text-right">${s.percentage}%</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-center">${statusBadge}</td>
+            <td class="py-3 px-4 text-center">
+              <div class="inline-flex items-center justify-center gap-1">
+                <button type="button" onclick="openStudentModal('${escapeHtml(s.id)}')" class="p-1.5 rounded-lg text-sogan-700 hover:bg-amber-200/70 transition" title="Edit Siswa">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="confirmDeleteStudent('${escapeHtml(s.id)}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100 transition" title="Hapus Siswa">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MODAL TAMBAH / EDIT / HAPUS SISWA
+    // =========================================================================
+    function openStudentModal(studentId = null) {
+      const modal = document.getElementById('student-modal');
+      const titleEl = document.getElementById('student-modal-title');
+      if (!modal) return;
+
+      if (studentId) {
+        const found = students.find(s => s.id === studentId);
+        if (!found) return;
+        if (titleEl) titleEl.textContent = 'Edit Data Administrasi Siswa';
+        document.getElementById('student-id').value = found.id;
+        document.getElementById('student-nisn').value = found.nisn;
+        document.getElementById('student-kelas').value = found.kelas;
+        document.getElementById('student-nama').value = found.nama;
+        document.getElementById('student-tagihan').value = found.total_tagihan;
+        document.getElementById('student-dibayar').value = found.sudah_dibayar;
+      } else {
+        if (titleEl) titleEl.textContent = 'Tambah Data Siswa Baru';
+        document.getElementById('student-form').reset();
+        document.getElementById('student-id').value = '';
+      }
+
+      updateModalPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('student-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateModalPreview() {
+      const tagihan = Math.max(0, Number(document.getElementById('student-tagihan')?.value) || 0);
+      const dibayar = Math.max(0, Number(document.getElementById('student-dibayar')?.value) || 0);
+      const sisa = Math.max(0, tagihan - dibayar);
+      const pct = tagihan > 0 ? Math.min(100, Math.round((dibayar / tagihan) * 100)) : 0;
+
+      const sisaEl = document.getElementById('modal-preview-sisa');
+      const pctEl = document.getElementById('modal-preview-pct');
+      if (sisaEl) sisaEl.textContent = formatRupiah(sisa);
+      if (pctEl) {
+        pctEl.textContent = `${pct}% (${pct >= 50 ? 'Memenuhi Syarat' : 'Belum Memenuhi'})`;
+        pctEl.className = pct >= 50 ? 'text-emerald-800 ml-1 font-bold' : 'text-rose-700 ml-1 font-bold';
+      }
+    }
+
+    async function handleStudentFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('student-id').value.trim();
+      const nisn = document.getElementById('student-nisn').value.trim();
+      const kelas = document.getElementById('student-kelas').value.trim().toUpperCase();
+      const nama = document.getElementById('student-nama').value.trim();
+      const total_tagihan = Math.max(0, Number(document.getElementById('student-tagihan').value) || 0);
+      const sudah_dibayar = Math.max(0, Number(document.getElementById('student-dibayar').value) || 0);
+
+      if (!nisn || !kelas || !nama) return;
+
+      let recordToSave;
+      if (id) {
+        recordToSave = { id, nisn, kelas, nama, total_tagihan, sudah_dibayar };
+        const idx = students.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          students[idx] = recordToSave;
+        }
+        persistLocalStudents();
+        closeStudentModal();
+        refreshAllUI();
+        if (supabaseClient) {
+          await upsertStudentsToSupabase([recordToSave]);
+          showToast(`Data "${nama}" diperbarui & tersimpan di Supabase.`);
+        } else {
+          showToast(`Data siswa "${nama}" berhasil diperbarui.`);
+        }
+      } else {
+        recordToSave = {
+          id: 'std-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          nisn,
+          kelas,
+          nama,
+          total_tagihan,
+          sudah_dibayar
+        };
+        students.unshift(recordToSave);
+        persistLocalStudents();
+        closeStudentModal();
+        refreshAllUI();
+        if (supabaseClient) {
+          await upsertStudentsToSupabase([recordToSave]);
+          showToast(`Siswa "${nama}" ditambahkan & tersimpan di Supabase.`);
+        } else {
+          showToast(`Siswa "${nama}" berhasil ditambahkan.`);
+        }
+      }
+    }
+
+    function confirmDeleteStudent(studentId) {
+      const found = students.find(s => s.id === studentId);
+      if (!found) return;
+
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = 'Hapus Data Siswa';
+      document.getElementById('confirm-modal-desc').textContent = `Apakah Anda yakin ingin menghapus data siswa "${found.nama}" (${found.kelas})?`;
+
+      const btn = document.getElementById('confirm-modal-btn');
+      btn.onclick = async () => {
+        students = students.filter(s => s.id !== studentId);
+        persistLocalStudents();
+        closeConfirmModal();
+        refreshAllUI();
+
+        if (supabaseClient) {
+          try {
+            const { error } = await supabaseClient.from('siswa_administrasi').delete().eq('id', studentId);
+            if (error) throw error;
+            showToast(`Data "${found.nama}" dihapus dari Supabase.`);
+          } catch (err) {
+            console.error(err);
+            showToast(`Data "${found.nama}" dihapus lokal (gagal hapus di Supabase).`, 'error');
+          }
+        } else {
+          showToast(`Data "${found.nama}" telah dihapus.`);
+        }
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openClearAllModal() {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = 'Hapus Seluruh Data Siswa';
+      document.getElementById('confirm-modal-desc').textContent = `Tindakan ini akan menghapus seluruh ${students.length} data siswa saat ini. Lanjutkan?`;
+
+      const btn = document.getElementById('confirm-modal-btn');
+      btn.onclick = async () => {
+        students = [];
+        persistLocalStudents();
+        closeConfirmModal();
+        refreshAllUI();
+
+        if (supabaseClient) {
+          try {
+            const { error } = await supabaseClient.from('siswa_administrasi').delete().neq('id', '');
+            if (error) throw error;
+            showToast('Seluruh data siswa di Supabase telah dikosongkan.');
+          } catch (err) {
+            console.error(err);
+            showToast('Data lokal dikosongkan; periksa izin hapus di Supabase.', 'error');
+          }
+        } else {
+          showToast('Seluruh data siswa telah dikosongkan.');
+        }
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // IMPORT / EXPORT EXCEL & TEMPLATE
+    // =========================================================================
+    function downloadExcelTemplate() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel sedang dimuat, silakan coba lagi.', 'error');
+        return;
+      }
+      const rows = [
+        { NISN: '0081102099', NAMA_SISWA: 'Contoh Siswa Pertama', KELAS: 'X AKL 1', TOTAL_TAGIHAN: 1500000, SUDAH_DIBAYAR: 1000000 },
+        { NISN: '0081102100', NAMA_SISWA: 'Contoh Siswa Kedua', KELAS: 'XI TKJ 1', TOTAL_TAGIHAN: 1800000, SUDAH_DIBAYAR: 500000 }
+      ];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Administrasi');
+      XLSX.writeFile(wb, 'Template_Data_Administrasi_Rapot.xlsx');
+      showToast('Template Excel berhasil diunduh.');
+    }
+
+    function handleExcelImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+
+          const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          let headerRowIndex = 0;
+
+          for (let r = 0; r < Math.min(matrix.length, 15); r++) {
+            const rowCells = (matrix[r] || []).map(c => String(c || '').trim().toUpperCase());
+            const hasNama = rowCells.some(c => c.includes('NAMA'));
+            const hasNisnOrKelas = rowCells.some(c => c.includes('NIS') || c.includes('KELAS') || c.includes('ROMBEL') || c.includes('TAGIHAN') || c.includes('BAYAR'));
+            if (hasNama && hasNisnOrKelas) {
+              headerRowIndex = r;
+              break;
+            }
+          }
+
+          const rawRows = XLSX.utils.sheet_to_json(sheet, { range: headerRowIndex, defval: '' });
+
+          const parseMoney = (val) => {
+            if (typeof val === 'number') return Math.max(0, Math.round(val));
+            const str = String(val ?? '').trim();
+            if (!str) return 0;
+            const cleaned = str.replace(/rp/gi, '').replace(/[.,\s]/g, '').replace(/[^0-9-]/g, '');
+            return Math.max(0, Number(cleaned) || 0);
+          };
+
+          const pickField = (normObj, candidates) => {
+            for (const key of candidates) {
+              if (normObj[key] !== undefined && String(normObj[key]).trim() !== '') {
+                return normObj[key];
+              }
+            }
+            const keys = Object.keys(normObj);
+            for (const cand of candidates) {
+              const foundKey = keys.find(k => k.includes(cand) && String(normObj[k]).trim() !== '');
+              if (foundKey) return normObj[foundKey];
+            }
+            return '';
+          };
+
+          const importedRecords = [];
+          rawRows.forEach((row, index) => {
+            const normalized = {};
+            Object.keys(row).forEach(k => {
+              const cleanKey = String(k).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+              normalized[cleanKey] = row[k];
+            });
+
+            const namaRaw = pickField(normalized, ['NAMA_SISWA', 'NAMA_LENGKAP', 'NAMA_PESERTA_DIDIK', 'NAMA_MURID', 'NAMA']);
+            const nama = String(namaRaw || '').trim();
+            if (!nama || nama.toUpperCase() === 'NAMA' || nama.toUpperCase() === 'NAMA SISWA') return;
+
+            const nisnRaw = pickField(normalized, ['NISN', 'NIS', 'NO_INDUK', 'NOMOR_INDUK']);
+            const nisn = String(nisnRaw || `NISN-${Date.now()}-${index}`).trim();
+
+            const kelasRaw = pickField(normalized, ['KELAS', 'ROMBEL', 'TINGKAT', 'JURUSAN']);
+            const kelas = String(kelasRaw || 'UMUM').trim().toUpperCase();
+
+            const tagihanRaw = pickField(normalized, ['TOTAL_TAGIHAN', 'JUMLAH_TAGIHAN', 'TAGIHAN', 'BIAYA', 'KEWAJIBAN', 'TOTAL_BIAYA']);
+            const dibayarRaw = pickField(normalized, ['SUDAH_DIBAYAR', 'JUMLAH_DIBAYAR', 'TOTAL_BAYAR', 'DIBAYAR', 'PEMBAYARAN', 'TERBAYAR', 'BAYAR']);
+
+            const total_tagihan = parseMoney(tagihanRaw);
+            const sudah_dibayar = parseMoney(dibayarRaw);
+
+            importedRecords.push({
+              id: 'std-' + Date.now() + '-' + index + '-' + Math.random().toString(36).slice(2, 5),
+              nisn,
+              nama,
+              kelas,
+              total_tagihan,
+              sudah_dibayar
+            });
+          });
+
+          event.target.value = '';
+
+          if (importedRecords.length === 0) {
+            showToast('Tidak ada baris data siswa yang terbaca. Pastikan file memiliki kolom NAMA dan KELAS.', 'error');
+            return;
+          }
+
+          students.push(...importedRecords);
+          persistLocalStudents();
+
+          const searchEl = document.getElementById('search-input');
+          const statusEl = document.getElementById('filter-status');
+          const classEl = document.getElementById('filter-class');
+          if (searchEl) searchEl.value = '';
+          if (statusEl) statusEl.value = 'all';
+          if (classEl) classEl.value = 'all';
+
+          refreshAllUI();
+          navigateTo('data');
+
+          if (supabaseClient) {
+            await upsertStudentsToSupabase(importedRecords);
+            showToast(`Berhasil mengimpor ${importedRecords.length} data siswa & menyimpannya ke Supabase.`);
+          } else {
+            showToast(`Berhasil mengimpor ${importedRecords.length} data siswa dan ditampilkan di tabel.`);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Excel. Pastikan format file valid (.xlsx / .xls / .csv).', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const enriched = students.map(enrichStudent);
+      const exportRows = enriched.map((s, idx) => ({
+        NO: idx + 1,
+        NISN: s.nisn,
+        NAMA_SISWA: s.nama,
+        KELAS: s.kelas,
+        TOTAL_TAGIHAN: s.total_tagihan,
+        SUDAH_DIBAYAR: s.sudah_dibayar,
+        SISA_KEKURANGAN: s.sisa,
+        PERSENTASE: `${s.percentage}%`,
+        STATUS_SYARAT: s.isEligible ? 'MEMENUHI SYARAT (>=50%)' : 'BELUM MEMENUHI (<50%)'
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data_Administrasi');
+      XLSX.writeFile(wb, `Data_Administrasi_Rapot_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Data administrasi berhasil diekspor ke Excel.');
+    }
+
+    // =========================================================================
+    // CETAK KARTU PENGAMBILAN RAPOT (4 KARTU PER HALAMAN A4 & PER KELAS)
+    // =========================================================================
+    function buildSingleCardHTML(s) {
+      const syaratMinimal50 = Math.ceil(s.total_tagihan * 0.5);
+      const boxStatusStyle = s.isEligible
+        ? 'bg-emerald-50/90 text-emerald-950 border-emerald-700 shadow-xs'
+        : 'bg-rose-50/90 text-rose-950 border-rose-700 shadow-xs';
+
+      const statusBadgeText = s.isEligible
+        ? 'MEMENUHI KETENTUAN'
+        : 'BELUM MEMENUHI KETENTUAN';
+
+      const footerInstruction = s.isEligible
+        ? 'Tunjukkan kartu ini kepada Wali Kelas saat pengambilan rapot.'
+        : 'Kekurangan pembayaran dapat dibayarkan pada saat atau sebelum pengambilan rapot.';
+
+      const cardLogoMarkup = schoolIdentity.logoDataUrl
+        ? `<div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0 border border-goldJava-500 overflow-hidden p-0.5">
+             <img src="${schoolIdentity.logoDataUrl}" alt="Logo Sekolah" class="w-full h-full object-contain" />
+           </div>`
+        : `<div class="w-8 h-8 rounded-lg bg-sogan-900 text-goldJava-300 flex items-center justify-center shrink-0 border border-goldJava-500">
+             <svg class="w-5 h-5" viewBox="0 0 32 32" fill="currentColor">
+               <path d="M16 2C11.5 8 6 14.5 6 22c0 2.5 2 4 4.5 4h11c2.5 0 4.5-1.5 4.5-4 0-7.5-5.5-14-10-20zm0 5.5c2.8 4.2 6.2 8.8 6.2 14.2 0 .9-.7 1.3-1.7 1.3h-9c-1 0-1.7-.4-1.7-1.3 0-5.4 3.4-10 6.2-14.2z"/>
+             </svg>
+           </div>`;
+
+      return `
+        <article class="java-card-frame rounded-xl p-4 flex flex-col justify-between text-sogan-950">
+          <!-- Kop Kartu -->
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-2 border-b-2 border-sogan-900">
+              <div class="flex items-center gap-2 min-w-0">
+                ${cardLogoMarkup}
+                <div class="min-w-0">
+                  <h4 class="font-royal-java font-extrabold text-[11px] leading-tight tracking-wide text-sogan-950 truncate">${escapeHtml(schoolIdentity.name)}</h4>
+                  <p class="text-[9px] font-serif-java italic text-sogan-700 truncate">${escapeHtml(schoolIdentity.year)}</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-sogan-900 text-goldJava-200 font-royal-java text-[9px] font-bold tracking-wider shrink-0">KARTU RAPOT</span>
+            </div>
+
+            <!-- Identitas Siswa -->
+            <div class="mt-2.5 space-y-1 text-[11px] leading-snug">
+              <div class="grid grid-cols-[74px_10px_1fr] items-baseline">
+                <span class="text-sogan-700 font-medium">Nama Siswa</span>
+                <span class="text-sogan-700 font-semibold">:</span>
+                <span class="font-bold text-sogan-950 truncate">${escapeHtml(s.nama)}</span>
+              </div>
+              <div class="grid grid-cols-[74px_10px_1fr] items-baseline">
+                <span class="text-sogan-700 font-medium">NISN</span>
+                <span class="text-sogan-700 font-semibold">:</span>
+                <span class="font-mono font-semibold text-sogan-900">${escapeHtml(s.nisn)}</span>
+              </div>
+              <div class="grid grid-cols-[74px_10px_1fr] items-baseline">
+                <span class="text-sogan-700 font-medium">Kelas</span>
+                <span class="text-sogan-700 font-semibold">:</span>
+                <span class="font-bold text-sogan-950">${escapeHtml(s.kelas)}</span>
+              </div>
+            </div>
+
+            <!-- Rincian Data Administrasi Sesuai Ketentuan -->
+            <div class="mt-2 p-2 rounded-lg bg-white/90 border border-goldJava-400/80 text-[9.5px] space-y-0.5 leading-tight">
+              <div class="flex justify-between items-center">
+                <span class="text-sogan-700 font-medium">Total Biaya</span>
+                <span class="font-bold text-sogan-950">${formatRupiah(s.total_tagihan)}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sogan-700 font-medium">Syarat Minimal (50%)</span>
+                <span class="font-semibold text-goldJava-800">${formatRupiah(syaratMinimal50)}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sogan-700 font-medium">Total Pembayaran</span>
+                <span class="font-bold text-emerald-800">${formatRupiah(s.sudah_dibayar)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-0.5 border-t border-dashed border-goldJava-300">
+                <span class="text-sogan-700 font-medium">Sisa Kekurangan</span>
+                <span class="font-bold ${s.sisa > 0 ? 'text-rose-700' : 'text-emerald-800'}">${formatRupiah(s.sisa)}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sogan-700 font-medium">Persentase Terbayar</span>
+                <span class="font-extrabold ${s.isEligible ? 'text-emerald-800' : 'text-rose-700'}">${s.percentage}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kotak Notifikasi Tengah (Jawa Classic Miring & Tegas) -->
+          <div class="my-auto py-1 flex items-center justify-center">
+            <div class="w-full py-1.5 px-3 rounded-lg border-2 ${boxStatusStyle} text-center relative">
+              <div class="flex items-center justify-center gap-2">
+                <span class="text-[10px] opacity-75">❖</span>
+                <span class="font-serif-java italic font-extrabold text-xs tracking-[0.14em] uppercase">${statusBadgeText}</span>
+                <span class="text-[10px] opacity-75">❖</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Keterangan & Tanda Tangan Petugas Administrasi / TU (Paling Bawah Kartu) -->
+          <div class="pt-2 border-t border-goldJava-300/80 flex items-end justify-between gap-2 text-[9px] text-sogan-800">
+            <div class="flex-1 min-w-0 pr-1">
+              <p class="font-serif-java italic font-semibold text-sogan-900">Keterangan:</p>
+              <p class="font-medium text-sogan-950 leading-snug mt-0.5">${footerInstruction}</p>
+            </div>
+            <div class="text-center shrink-0 w-36">
+              <p class="font-semibold text-sogan-900 leading-tight">Petugas Administrasi / TU,</p>
+              <div class="h-7"></div>
+              <p class="font-bold text-sogan-950 tracking-wider leading-none">..................................</p>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPrintArea() {
+      const printArea = document.getElementById('print-area');
+      if (!printArea) return;
+
+      const selectedClass = document.getElementById('print-class-filter')?.value || 'all';
+      const nameSearch = (document.getElementById('print-name-search')?.value || '').toLowerCase().trim();
+
+      let list = students.map(enrichStudent);
+
+      if (currentCetakSubTab === 'memenuhi') {
+        list = list.filter(s => s.isEligible);
+      } else if (currentCetakSubTab === 'belum') {
+        list = list.filter(s => !s.isEligible);
+      } else if (currentCetakSubTab === 'pernama' && nameSearch) {
+        list = list.filter(s =>
+          s.nama.toLowerCase().includes(nameSearch) ||
+          s.nisn.toLowerCase().includes(nameSearch)
+        );
+      }
+
+      if (selectedClass !== 'all') {
+        list = list.filter(s => s.kelas === selectedClass);
+      }
+
+      const bulkBadge = document.getElementById('bulk-print-badge');
+      if (bulkBadge) {
+        bulkBadge.textContent = `${list.length} Kartu Siap Cetak`;
+        bulkBadge.className = currentCetakSubTab === 'belum'
+          ? 'px-3 py-1 rounded-full font-semibold bg-rose-50 text-rose-800 border border-rose-200'
+          : 'px-3 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+      }
+
+      if (list.length === 0) {
+        printArea.innerHTML = `
+          <div class="java-panel rounded-2xl p-12 text-center">
+            <h3 class="font-royal-java font-bold text-sogan-900 text-base">Tidak Ada Kartu untuk Kriteria Ini</h3>
+            <p class="text-xs text-sogan-600 font-serif-java italic mt-1">Ubah pilihan kelas atau kata kunci pencarian untuk menampilkan kartu pengambilan rapot.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const groupedByClass = {};
+      list.forEach(item => {
+        const cls = item.kelas || 'UMUM';
+        if (!groupedByClass[cls]) groupedByClass[cls] = [];
+        groupedByClass[cls].push(item);
+      });
+
+      const classNames = Object.keys(groupedByClass).sort((a, b) => a.localeCompare(b, 'id'));
+      const sheets = [];
+
+      classNames.forEach(cls => {
+        const classStudents = groupedByClass[cls];
+        for (let i = 0; i < classStudents.length; i += 4) {
+          sheets.push({
+            kelas: cls,
+            cards: classStudents.slice(i, i + 4)
+          });
+        }
+      });
+
+      printArea.innerHTML = sheets.map((sheet, sheetIdx) => `
+        <div class="space-y-2">
+          <div class="no-print max-w-[210mm] mx-auto flex items-center justify-between text-xs text-sogan-700 px-1">
+            <span class="font-royal-java font-bold">Lembar A4 #${sheetIdx + 1} — ${escapeHtml(sheet.kelas)}</span>
+            <span class="font-serif-java italic">${sheet.cards.length} dari 4 slot kartu terisi</span>
+          </div>
+          <div class="a4-sheet">
+            ${sheet.cards.map(card => buildSingleCardHTML(card)).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function printA4Page() {
+      const printArea = document.getElementById('print-area');
+      if (!printArea || !printArea.querySelector('.a4-sheet')) {
+        showToast('Tidak ada kartu yang siap dicetak pada pilihan saat ini.', 'error');
+        return;
+      }
+
+      const isInIframe = window.self !== window.top;
+      if (isInIframe) {
+        const printWin = window.open('', '_blank', 'width=900,height=1100');
+        if (printWin) {
+          const stylesHtml = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+            .map(el => el.outerHTML)
+            .join('\n');
+          const tailwindScript = '<script src="https://cdn.tailwindcss.com"><\/script>';
+          printWin.document.open();
+          printWin.document.write(`
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+              <meta charset="UTF-8" />
+              <title>Cetak Kartu Pengambilan Rapot A4</title>
+              ${tailwindScript}
+              ${stylesHtml}
+            </head>
+            <body class="bg-white">
+              ${printArea.innerHTML}
+              <script>
+                window.onload = function() {
+                  setTimeout(function() {
+                    window.print();
+                  }, 500);
+                };
+              <\/script>
+            </body>
+            </html>
+          `);
+          printWin.document.close();
+          return;
+        }
+      }
+
+      window.print();
+    }
+
+    // =========================================================================
+    // DASHBOARD CHARTS (CHART.JS)
+    // =========================================================================
+    function renderDashboardCharts() {
+      const enriched = students.map(enrichStudent);
+      const total = enriched.length;
+      const eligible = enriched.filter(s => s.isEligible);
+      const ineligible = enriched.filter(s => !s.isEligible);
+
+      const totalTagihan = enriched.reduce((sum, s) => sum + s.total_tagihan, 0);
+      const totalPaid = enriched.reduce((sum, s) => sum + s.sudah_dibayar, 0);
+      const paymentPct = totalTagihan > 0 ? Math.round((totalPaid / totalTagihan) * 100) : 0;
+
+      const eligiblePct = total > 0 ? Math.round((eligible.length / total) * 100) : 0;
+      const ineligiblePct = total > 0 ? Math.round((ineligible.length / total) * 100) : 0;
+
+      const setElText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setElText('dash-kpi-total', total);
+      setElText('dash-kpi-eligible', eligible.length);
+      setElText('dash-kpi-eligible-pct', `(${eligiblePct}%)`);
+      setElText('dash-kpi-ineligible', ineligible.length);
+      setElText('dash-kpi-ineligible-pct', `(${ineligiblePct}%)`);
+      setElText('dash-kpi-payment-pct', `${paymentPct}%`);
+      setElText('dash-kpi-payment-total', formatRupiah(totalPaid));
+      setElText('dash-kpi-tagihan-total', `Dari total tagihan ${formatRupiah(totalTagihan)}`);
+
+      if (typeof Chart === 'undefined') return;
+
+      const lunasCount = enriched.filter(s => s.percentage >= 100).length;
+      const partialEligibleCount = enriched.filter(s => s.isEligible && s.percentage < 100).length;
+      const belumCount = ineligible.length;
+
+      const ctxDoughnut = document.getElementById('chart-eligibility-doughnut');
+      if (ctxDoughnut) {
+        if (chartDoughnutInstance) chartDoughnutInstance.destroy();
+        chartDoughnutInstance = new Chart(ctxDoughnut, {
+          type: 'doughnut',
+          data: {
+            labels: ['Lunas (100%)', 'Memenuhi (50%–99%)', 'Belum (<50%)'],
+            datasets: [{
+              data: [lunasCount, partialEligibleCount, belumCount],
+              backgroundColor: ['#065F46', '#C99C2E', '#BE123C'],
+              borderColor: '#FFFDF9',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+                  color: '#321D0E'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const classes = [...new Set(enriched.map(s => s.kelas).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+      const classEligibleData = classes.map(cls => enriched.filter(s => s.kelas === cls && s.isEligible).length);
+      const classIneligibleData = classes.map(cls => enriched.filter(s => s.kelas === cls && !s.isEligible).length);
+
+      const ctxClassBar = document.getElementById('chart-class-bar');
+      if (ctxClassBar) {
+        if (chartClassBarInstance) chartClassBarInstance.destroy();
+        chartClassBarInstance = new Chart(ctxClassBar, {
+          type: 'bar',
+          data: {
+            labels: classes,
+            datasets: [
+              {
+                label: 'Memenuhi Syarat (>=50%)',
+                data: classEligibleData,
+                backgroundColor: '#047857',
+                borderRadius: 6
+              },
+              {
+                label: 'Belum Memenuhi (<50%)',
+                data: classIneligibleData,
+                backgroundColor: '#E11D48',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, ticks: { color: '#321D0E', font: { weight: '600' } } },
+              y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: '#321D0E' } }
+            },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { color: '#321D0E', font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+
+      const classPaidData = classes.map(cls => enriched.filter(s => s.kelas === cls).reduce((acc, s) => acc + s.sudah_dibayar, 0));
+      const classSisaData = classes.map(cls => enriched.filter(s => s.kelas === cls).reduce((acc, s) => acc + s.sisa, 0));
+
+      const ctxFinanceBar = document.getElementById('chart-finance-bar');
+      if (ctxFinanceBar) {
+        if (chartFinanceBarInstance) chartFinanceBarInstance.destroy();
+        chartFinanceBarInstance = new Chart(ctxFinanceBar, {
+          type: 'bar',
+          data: {
+            labels: classes,
+            datasets: [
+              {
+                label: 'Sudah Dibayarkan (Rp)',
+                data: classPaidData,
+                backgroundColor: '#A67C1E',
+                borderRadius: 6
+              },
+              {
+                label: 'Sisa Kekurangan (Rp)',
+                data: classSisaData,
+                backgroundColor: '#472B16',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: '#321D0E', font: { weight: '600' } } },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  color: '#321D0E',
+                  callback: (value) => 'Rp ' + Number(value).toLocaleString('id-ID')
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { color: '#321D0E', font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // INTEGRASI PENUH DATABASE SUPABASE
+    // =========================================================================
+    function subscribeSupabaseRealtime() {
+      if (!supabaseClient) return;
+      if (realtimeChannel) {
+        try {
+          supabaseClient.removeChannel(realtimeChannel);
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+
+      realtimeChannel = supabaseClient
+        .channel('public:siswa_administrasi')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'siswa_administrasi' },
+          async () => {
+            await refreshFromSupabase(true);
+          }
+        )
+        .subscribe();
+    }
+
+    async function refreshFromSupabase(silent = false) {
+      if (!supabaseClient) {
+        if (!silent) showToast('Supabase belum dihubungkan. Buka menu Pengaturan.', 'error');
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('siswa_administrasi')
+          .select('*')
+          .order('nama', { ascending: true });
+
+        if (error) throw error;
+
+        students = (data || []).map(row => ({
+          id: row.id,
+          nisn: row.nisn,
+          nama: row.nama,
+          kelas: row.kelas,
+          total_tagihan: Number(row.total_tagihan) || 0,
+          sudah_dibayar: Number(row.sudah_dibayar) || 0
+        }));
+
+        persistLocalStudents();
+        refreshAllUI();
+        if (!silent) showToast(`Memuat ${students.length} data siswa dari Supabase.`);
+      } catch (err) {
+        console.error(err);
+        if (!silent) showToast('Gagal menarik data dari Supabase. Cek tabel & RLS policy.', 'error');
+      }
+    }
+
+    async function upsertStudentsToSupabase(records) {
+      if (!supabaseClient || !Array.isArray(records) || records.length === 0) return;
+
+      const payload = records.map(s => ({
+        id: s.id,
+        nisn: s.nisn,
+        nama: s.nama,
+        kelas: s.kelas,
+        total_tagihan: Number(s.total_tagihan) || 0,
+        sudah_dibayar: Number(s.sudah_dibayar) || 0,
+        updated_at: new Date().toISOString()
+      }));
+
+      // Kirim per batch 100 baris agar aman untuk data dalam jumlah besar
+      const batchSize = 100;
+      for (let i = 0; i < payload.length; i += batchSize) {
+        const batch = payload.slice(i, i + batchSize);
+        const { error } = await supabaseClient
+          .from('siswa_administrasi')
+          .upsert(batch, { onConflict: 'id' });
+        if (error) throw error;
+      }
+    }
+
+    async function connectSupabaseFromUI(isAutoConnect = false) {
+      const url = document.getElementById('sb-url-input')?.value.trim() || supabaseConfig.url;
+      const key = document.getElementById('sb-key-input')?.value.trim() || supabaseConfig.key;
+
+      if (!url || !key) {
+        if (!isAutoConnect) showToast('Masukkan Supabase Project URL dan Anon Public Key terlebih dahulu.', 'error');
+        return;
+      }
+
+      try {
+        if (!window.supabase) {
+          if (!isAutoConnect) showToast('SDK Supabase belum termuat.', 'error');
+          return;
+        }
+
+        const client = window.supabase.createClient(url, key);
+        const { data, error } = await client.from('siswa_administrasi').select('*').limit(1);
+        if (error) throw error;
+
+        supabaseClient = client;
+        supabaseConfig = { url, key };
+        localStorage.setItem(STORAGE_KEYS.SB_CONFIG, JSON.stringify(supabaseConfig));
+
+        updateSupabaseBadge(true);
+        subscribeSupabaseRealtime();
+        await refreshFromSupabase(true);
+
+        // Jika tabel di Supabase masih kosong dan ada data lokal, tawarkan/sinkronkan otomatis
+        if ((!data || data.length === 0) && students.length > 0) {
+          await upsertStudentsToSupabase(students);
+        }
+
+        if (!isAutoConnect) {
+          showToast('Berhasil terhubung ke database cloud Supabase!');
+        }
+      } catch (err) {
+        console.error(err);
+        supabaseClient = null;
+        updateSupabaseBadge(false);
+        if (!isAutoConnect) {
+          showToast('Gagal terhubung ke Supabase. Pastikan URL, Anon Key, dan SQL tabel sudah benar.', 'error');
+        }
+      }
+    }
+
+    async function syncLocalToSupabase(silent = false) {
+      if (!supabaseClient) {
+        if (!silent) showToast('Hubungkan Supabase terlebih dahulu pada panel di atas.', 'error');
+        return;
+      }
+
+      try {
+        await upsertStudentsToSupabase(students);
+        if (!silent) showToast(`Berhasil menyinkronkan ${students.length} data siswa ke Supabase.`);
+      } catch (err) {
+        console.error(err);
+        if (!silent) showToast('Gagal menyinkronkan data ke Supabase.', 'error');
+      }
+    }
+
+    function disconnectSupabase() {
+      if (realtimeChannel && supabaseClient) {
+        try {
+          supabaseClient.removeChannel(realtimeChannel);
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+      realtimeChannel = null;
+      supabaseClient = null;
+      supabaseConfig = { url: '', key: '' };
+      localStorage.removeItem(STORAGE_KEYS.SB_CONFIG);
+      updateSupabaseBadge(false);
+      showToast('Koneksi Supabase diputuskan. Beralih ke penyimpanan lokal.');
+    }
+
+    function updateSupabaseBadge(connected) {
+      const dot = document.getElementById('sb-status-dot');
+      const text = document.getElementById('sb-status-text');
+      const badge = document.getElementById('settings-sb-badge');
+
+      if (connected) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (text) text.textContent = 'Supabase Cloud Terhubung';
+        if (badge) {
+          badge.textContent = 'Terhubung ke Cloud';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (text) text.textContent = 'Penyimpanan Lokal Aktif';
+        if (badge) {
+          badge.textContent = 'Belum Terhubung';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-sogan-800 border border-goldJava-400/60';
+        }
+      }
+    }
+
+    function copySqlSnippet() {
+      const code = document.getElementById('supabase-sql-code')?.textContent || '';
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Skema SQL & RLS Policy berhasil disalin ke clipboard.');
+    }
+
+    // =========================================================================
+    // INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initLocalStudents();
+      loadSavedPreferences();
+      refreshAllUI();
+      navigateTo('data');
+      if (window.lucide) lucide.createIcons();
+
+      if (supabaseConfig.url && supabaseConfig.key) {
+        await connectSupabaseFromUI(true);
+      }
+    });
+  </script>
+</body>
+</html>
